@@ -153,11 +153,11 @@ export default function Home() {
                 </MagneticButton>
                 <MagneticButton>
                   <Link
-                    href="/apply-for-membership"
+                    href="/membership"
                     className="kef-btn kef-btn-outline"
                     data-testid="button-apply-membership-hero"
                   >
-                    Join KEF
+                    Membership
                   </Link>
                 </MagneticButton>
               </div>
@@ -327,25 +327,25 @@ export default function Home() {
         </div>
       </section>
 
-      {/* BECOME A KEF MEMBER CTA */}
+      {/* BECOME A KEF MEMBER CTA (CLOSED NOTICE) */}
       <section className="py-8 md:py-12">
         <div className="kef-wrap">
           <div className="bg-[var(--kef-yellow)] text-[#131416] rounded-2xl p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h2 className="kef-heading text-[clamp(26px,2.8vw,38px)] font-extrabold text-[#131416]">
-                Become a KEF member.
+                KEF Membership
               </h2>
-              <p className="mt-2 text-base text-[#252525]">
-                Connect with Kerala’s entrepreneurial community.
+              <p className="mt-2 text-base text-[#252525] font-medium">
+                Note: Membership applications are currently closed. Explore our programs or contact us for updates.
               </p>
             </div>
             <MagneticButton>
               <Link
-                href="/apply-for-membership"
+                href="/membership"
                 className="kef-btn bg-[#131416] text-white hover:opacity-90"
                 data-testid="button-cta-register"
               >
-                Join KEF
+                Membership status
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </MagneticButton>

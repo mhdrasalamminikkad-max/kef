@@ -137,11 +137,11 @@ export function Header() {
           <ThemeToggle />
 
           <Link
-            href="/apply-for-membership"
+            href="/programs"
             className="hidden sm:inline-flex kef-btn kef-btn-dark text-sm px-5 min-h-[42px]"
             data-testid="button-join-now"
           >
-            Join KEF
+            Programs
           </Link>
 
           <button
@@ -192,12 +192,12 @@ export function Header() {
             })}
             <div className="pt-3 mt-2 border-t border-[var(--kef-line)]">
               <Link
-                href="/apply-for-membership"
+                href="/programs"
                 onClick={() => setIsOpen(false)}
                 className="kef-btn kef-btn-yellow w-full text-center"
                 data-testid="mobile-button-join"
               >
-                Join KEF
+                Explore programs
               </Link>
             </div>
           </nav>

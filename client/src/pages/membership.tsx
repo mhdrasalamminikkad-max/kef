@@ -10,15 +10,15 @@ import {
   Users,
   Lightbulb,
   TrendingUp,
+  Lock,
 } from "lucide-react";
 import { MembershipHeroArt } from "@/components/kef-artwork";
-import { MagneticButton, RevealCard } from "@/components/animations";
+import { RevealCard } from "@/components/animations";
 
 const membershipCategories = [
   {
     icon: Rocket,
     title: "Entrepreneur",
-    applyType: "individual",
     fee: "₹1,500",
     description:
       "For founders and early-stage builders growing innovative ventures from Kerala.",
@@ -27,7 +27,6 @@ const membershipCategories = [
   {
     icon: GraduationCap,
     title: "Student",
-    applyType: "student",
     fee: "₹750",
     description:
       "For students and early talent passionate about entrepreneurship and innovation.",
@@ -36,7 +35,6 @@ const membershipCategories = [
   {
     icon: Briefcase,
     title: "Business",
-    applyType: "corporate",
     fee: "₹5,000",
     description:
       "For established businesses and industry leaders who want to engage, collaborate and give back to the ecosystem.",
@@ -45,7 +43,6 @@ const membershipCategories = [
   {
     icon: BarChart3,
     title: "Investor",
-    applyType: "individual",
     fee: "₹1,500",
     description:
       "For investors and capital partners looking to connect with high-potential ventures in Kerala.",
@@ -54,7 +51,6 @@ const membershipCategories = [
   {
     icon: Landmark,
     title: "Institutional",
-    applyType: "institutional",
     fee: "₹3,750",
     description:
       "For academic, government and ecosystem institutions that support entrepreneurship and innovation in the state.",
@@ -112,29 +108,41 @@ export default function Membership() {
             >
               Join a diverse network of founders, investors, business leaders and ecosystem enablers building a more entrepreneurial Kerala.
             </p>
-            <MagneticButton>
-              <Link
-                href="/apply-for-membership"
-                className="kef-btn kef-btn-yellow"
-                data-testid="button-apply-membership"
-              >
-                Apply for membership
-              </Link>
-            </MagneticButton>
+
+            {/* Membership Closed Note */}
+            <div
+              className="rounded-xl border border-[var(--kef-red)]/40 bg-[var(--kef-paper)] p-4 max-w-xl flex items-start gap-3"
+              role="status"
+              data-testid="membership-closed-banner"
+            >
+              <Lock className="w-5 h-5 text-[var(--kef-red)] shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-bold text-[var(--kef-ink)]">
+                  Membership is currently closed.
+                </p>
+                <p className="text-xs sm:text-sm text-[var(--kef-muted)] mt-0.5">
+                  New membership applications are paused at the moment. Please check back later or{" "}
+                  <Link href="/contact" className="font-bold text-[var(--kef-ink)] underline">
+                    contact us
+                  </Link>{" "}
+                  for updates.
+                </p>
+              </div>
+            </div>
           </div>
           <MembershipHeroArt />
         </div>
       </section>
 
-      {/* CHOOSE YOUR MEMBERSHIP (3 + 2 GRID) */}
+      {/* MEMBERSHIP CATEGORIES (3 + 2 GRID) */}
       <section className="py-10 md:py-12 bg-[var(--kef-paper)]">
         <div className="kef-wrap">
           <div className="mb-7">
             <h2 className="kef-heading text-[clamp(28px,3vw,42px)] font-extrabold text-[var(--kef-ink)]">
-              Choose your membership
+              Membership categories
             </h2>
             <p className="mt-2 text-base text-[var(--kef-muted)]">
-              Become part of KEF and access a network, opportunities and programs tailored to your journey.
+              Membership categories at Kerala Economic Forum (applications are currently closed).
             </p>
           </div>
 
@@ -142,7 +150,7 @@ export default function Membership() {
             {membershipCategories.slice(0, 3).map((item, index) => (
               <RevealCard key={item.title} delay={index * 0.05}>
                 <article
-                  className="kef-card kef-card-interactive h-full p-6 border-t-[4px] flex flex-col"
+                  className="kef-card h-full p-6 border-t-[4px] flex flex-col"
                   style={{ borderTopColor: item.accent }}
                 >
                   <div className="flex items-start gap-4">
@@ -172,13 +180,10 @@ export default function Membership() {
                       </p>
                     </div>
                   </div>
-                  <Link
-                    href={`/apply-for-membership?type=${item.applyType}`}
-                    className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--kef-ink)] hover:underline"
-                  >
-                    Explore membership
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </Link>
+                  <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--kef-muted)]">
+                    <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                    Membership closed
+                  </span>
                 </article>
               </RevealCard>
             ))}
@@ -190,7 +195,7 @@ export default function Membership() {
               return (
                 <RevealCard key={item.title} delay={index * 0.05}>
                   <article
-                    className="kef-card kef-card-interactive h-full p-6 border-t-[4px] flex flex-col"
+                    className="kef-card h-full p-6 border-t-[4px] flex flex-col"
                     style={{ borderTopColor: item.accent }}
                   >
                     <div className="flex items-start gap-4">
@@ -220,13 +225,10 @@ export default function Membership() {
                         </p>
                       </div>
                     </div>
-                    <Link
-                      href={`/apply-for-membership?type=${item.applyType}`}
-                      className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--kef-ink)] hover:underline"
-                    >
-                      Explore membership
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
+                    <span className="mt-auto pt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--kef-muted)]">
+                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                      Membership closed
+                    </span>
                   </article>
                 </RevealCard>
               );
@@ -290,20 +292,20 @@ export default function Membership() {
       {/* BOTTOM CTA */}
       <section className="py-10">
         <div className="kef-wrap">
-          <div className="bg-[var(--kef-yellow)] text-[#131416] rounded-2xl p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="bg-[var(--kef-soft)] border border-[var(--kef-line)] text-[var(--kef-ink)] rounded-2xl p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 className="kef-heading text-[clamp(26px,2.8vw,38px)] font-extrabold text-[#131416]">
-                Ready to become a KEF member?
+              <h2 className="kef-heading text-[clamp(26px,2.8vw,38px)] font-extrabold text-[var(--kef-ink)]">
+                Membership is currently closed.
               </h2>
-              <p className="mt-2 text-base text-[#252525]">
-                Complete your membership application in a few minutes.
+              <p className="mt-2 text-base text-[var(--kef-muted)]">
+                Explore our upcoming programs or contact us to stay notified when applications reopen.
               </p>
             </div>
             <Link
-              href="/apply-for-membership"
-              className="kef-btn bg-[#131416] text-white hover:opacity-90"
+              href="/contact"
+              className="kef-btn kef-btn-yellow"
             >
-              Apply now
+              Contact us
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>

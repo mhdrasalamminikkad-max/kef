@@ -128,7 +128,7 @@ export default function Contact() {
                   </a>
                   <a
                     href="mailto:keralaeconomicforum@gmail.com"
-                    className="block text-sm text-[var(--kef-muted)] hover:text-[var(--kef-ink)] hover:underline break-words"
+                    className="block text-[13px] sm:text-sm text-[var(--kef-muted)] hover:text-[var(--kef-ink)] hover:underline break-words"
                     data-testid="text-email"
                   >
                     keralaeconomicforum@gmail.com

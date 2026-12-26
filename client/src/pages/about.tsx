@@ -400,18 +400,18 @@ export default function About() {
           <div className="bg-[var(--kef-yellow)] text-[#131416] rounded-2xl p-7 md:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
               <h2 className="kef-heading text-[clamp(26px,2.8vw,38px)] font-extrabold text-[#131416]">
-                Join the movement.
+                Connect with Kerala Economic Forum.
               </h2>
               <p className="mt-2 text-base text-[#252525] max-w-xl">
-                Be part of Kerala&apos;s entrepreneurial transformation. Connect with founders, mentors, and innovators.
+                Note: Membership applications are currently closed. Reach out to partner or explore our active programs.
               </p>
             </div>
             <Link
-              href="/apply-for-membership"
+              href="/contact"
               className="kef-btn bg-[#131416] text-white hover:opacity-90"
               data-testid="button-cta-join"
             >
-              Become a member
+              Contact us
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
