@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 /**
  * Programs hero illustration: translucent stepped blocks + interlocking rings
@@ -75,6 +75,44 @@ export function ProgramsHeroArt() {
         </g>
       </svg>
     </div>
+  );
+}
+
+/**
+ * Safe program banner image that falls back cleanly to geometric KEF artwork
+ * if no bannerImage is set or if an uploaded URL fails to load (no broken image icons).
+ */
+export function ProgramImage({
+  src,
+  alt,
+  index = 0,
+  className = "w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]",
+  dataTestId,
+}: {
+  src?: string | null;
+  alt: string;
+  index?: number;
+  className?: string;
+  dataTestId?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return <ProgramCardArtwork index={index} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      data-testid={dataTestId}
+      onError={() => setFailed(true)}
+    />
   );
 }
 

@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Loader2, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { ProgramsHeroArt, ProgramCardArtwork } from "@/components/kef-artwork";
+import { ProgramsHeroArt, ProgramImage } from "@/components/kef-artwork";
 import { RevealCard } from "@/components/animations";
 import type { Program } from "@shared/schema";
 
@@ -165,15 +165,11 @@ export default function Programs() {
                     >
                       <Link href={`/programs/${program.id}`} className="block">
                         <div className="aspect-[2/1] w-full overflow-hidden bg-[var(--kef-soft)] border-b border-[var(--kef-line)]">
-                          {program.bannerImage ? (
-                            <img
-                              src={program.bannerImage}
-                              alt={program.title}
-                              className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
-                            />
-                          ) : (
-                            <ProgramCardArtwork index={index} />
-                          )}
+                          <ProgramImage
+                            src={program.bannerImage}
+                            alt={program.title}
+                            index={index}
+                          />
                         </div>
                       </Link>
 

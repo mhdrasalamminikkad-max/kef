@@ -164,12 +164,12 @@ export class MemStorage implements IStorage {
   private async initDefaultPopupSettings() {
     this.popupSettingsData = {
       id: randomUUID(),
-      isEnabled: false,
-      title: "Coffee With Mathew Joseph (Founder, COO, FreshToHome)",
-      bannerImage: "/assets/coffee_with_mathew.jpg",
-      buttonText: "BOOK YOUR SPOT NOW!",
-      buttonLink: "https://keralaeconomicforum.com/programs/33f0ed49-6f1a-41be-bd7d-a45e89125a6c/register",
-      delaySeconds: "2",
+      isEnabled: true,
+      title: "Kerala Startup Fest 2027",
+      bannerImage: "/ksf-2027-popup.png",
+      buttonText: "Register Now",
+      buttonLink: "https://keralastartupfest.com",
+      delaySeconds: "1",
       showOnce: false,
       updatedAt: new Date(),
     };
@@ -1386,19 +1386,30 @@ export class DatabaseStorage implements IStorage {
       if (result.length === 0) {
         const defaultSettings = await db.insert(popupSettings).values({
           isEnabled: true,
-          title: "Coffee With Mathew",
-          bannerImage: "/assets/coffee_with_mathew.jpg",
+          title: "Kerala Startup Fest 2027",
+          bannerImage: "/ksf-2027-popup.png",
           buttonText: "Register Now",
-          buttonLink: "/register",
+          buttonLink: "https://keralastartupfest.com",
           delaySeconds: "1",
           showOnce: false,
         }).returning();
         return defaultSettings[0];
       }
       const current = result[0];
-      if (!current.bannerImage || current.bannerImage.includes("kef a_") || current.bannerImage.includes("leadership-lab")) {
+      if (
+        !current.bannerImage ||
+        current.bannerImage.includes("kef a_") ||
+        current.bannerImage.includes("leadership-lab") ||
+        current.bannerImage.includes("coffee_with_mathew")
+      ) {
         const updated = await db.update(popupSettings)
-          .set({ bannerImage: "/assets/coffee_with_mathew.jpg", title: "Coffee With Mathew" })
+          .set({
+            isEnabled: true,
+            bannerImage: "/ksf-2027-popup.png",
+            title: "Kerala Startup Fest 2027",
+            buttonText: "Register Now",
+            buttonLink: "https://keralastartupfest.com",
+          })
           .where(eq(popupSettings.id, current.id))
           .returning();
         return updated[0];
@@ -1416,10 +1427,10 @@ export class DatabaseStorage implements IStorage {
       if (!existing) {
         const created = await db.insert(popupSettings).values({
           isEnabled: settings.isEnabled ?? true,
-          title: settings.title ?? "Coffee With Mathew",
-          bannerImage: settings.bannerImage ?? "/assets/coffee_with_mathew.jpg",
+          title: settings.title ?? "Kerala Startup Fest 2027",
+          bannerImage: settings.bannerImage ?? "/ksf-2027-popup.png",
           buttonText: settings.buttonText ?? "Register Now",
-          buttonLink: settings.buttonLink ?? "/register",
+          buttonLink: settings.buttonLink ?? "https://keralastartupfest.com",
           delaySeconds: settings.delaySeconds ?? "1",
           showOnce: settings.showOnce ?? false,
         }).returning();

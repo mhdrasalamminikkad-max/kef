@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import type { Program } from "@shared/schema";
 import { CrystalSpheres3D } from "@/components/crystal-spheres-3d";
-import { ProgramCardArtwork } from "@/components/kef-artwork";
+import { ProgramImage } from "@/components/kef-artwork";
 import { CountUp, MagneticButton, RevealCard } from "@/components/animations";
 
 const impactMetrics = [
@@ -278,15 +278,11 @@ export default function Home() {
                 <RevealCard key={program.id} delay={index * 0.05}>
                   <article className="kef-card kef-card-interactive h-full flex flex-col overflow-hidden">
                     <div className="aspect-[2/1] w-full overflow-hidden bg-[var(--kef-soft)] border-b border-[var(--kef-line)]">
-                      {program.bannerImage ? (
-                        <img
-                          src={program.bannerImage}
-                          alt={program.title}
-                          className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
-                        />
-                      ) : (
-                        <ProgramCardArtwork index={index} />
-                      )}
+                      <ProgramImage
+                        src={program.bannerImage}
+                        alt={program.title}
+                        index={index}
+                      />
                     </div>
 
                     <div className="p-5 flex-1 flex flex-col">

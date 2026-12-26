@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ProgramCardArtwork } from "@/components/kef-artwork";
+import { ProgramImage } from "@/components/kef-artwork";
 import type { Program } from "@shared/schema";
 
 const statusMap: Record<string, { label: string; dot: string; bg: string }> = {
@@ -127,16 +127,13 @@ export default function ProgramDetail() {
             </div>
 
             <div className="rounded-2xl overflow-hidden border border-[var(--kef-line)] bg-[var(--kef-paper)] aspect-[16/9]">
-              {program.bannerImage ? (
-                <img
-                  src={program.bannerImage}
-                  alt={`${program.title} banner`}
-                  className="w-full h-full object-cover"
-                  data-testid="img-program-banner"
-                />
-              ) : (
-                <ProgramCardArtwork index={0} />
-              )}
+              <ProgramImage
+                src={program.bannerImage}
+                alt={`${program.title} banner`}
+                index={0}
+                className="w-full h-full object-cover"
+                dataTestId="img-program-banner"
+              />
             </div>
           </div>
         </div>

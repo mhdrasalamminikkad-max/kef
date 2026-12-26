@@ -6,6 +6,17 @@ import { Link } from "wouter";
 
 const SESSION_DISMISSED_KEY = "kef:popup-dismissed-session";
 
+const DEFAULT_KSF_POPUP: PopupSettings = {
+  id: "default-ksf-2027",
+  isEnabled: true,
+  title: "Kerala Startup Fest 2027",
+  bannerImage: "/ksf-2027-popup.png",
+  buttonText: "Register Now",
+  buttonLink: "https://keralastartupfest.com",
+  delaySeconds: "1",
+  showOnce: false,
+};
+
 interface PopupSettings {
   id: string;
   isEnabled: boolean;
@@ -22,33 +33,35 @@ export function BootcampModal() {
   const [isMounted, setIsMounted] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const { data: settings, isLoading } = useQuery<PopupSettings>({
+  const { data: settings, isLoading } = useQuery<PopupSettings | null>({
     queryKey: ["/api/popup-settings"],
     staleTime: 1000 * 60 * 5,
     retry: 2,
   });
+
+  const activeSettings = settings ?? DEFAULT_KSF_POPUP;
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
   useEffect(() => {
-    if (isLoading || !settings) return;
-    if (!settings.isEnabled) return;
-    if (!settings.bannerImage || !settings.bannerImage.trim()) return;
+    if (isLoading) return;
+    if (!activeSettings.isEnabled) return;
+    if (!activeSettings.bannerImage || !activeSettings.bannerImage.trim()) return;
 
     const dismissedThisSession =
       sessionStorage.getItem(SESSION_DISMISSED_KEY) === "true";
     if (dismissedThisSession) return;
 
     const delayMs =
-      Math.max(1, parseInt(settings.delaySeconds ?? "2", 10)) * 1000;
+      Math.max(1, parseInt(activeSettings.delaySeconds ?? "1", 10)) * 1000;
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, delayMs);
 
     return () => clearTimeout(timer);
-  }, [isLoading, settings]);
+  }, [isLoading, activeSettings.isEnabled, activeSettings.bannerImage, activeSettings.delaySeconds]);
 
   useEffect(() => {
     document.body.setAttribute("data-promo-open", isOpen ? "true" : "false");
@@ -70,11 +83,11 @@ export function BootcampModal() {
     sessionStorage.setItem(SESSION_DISMISSED_KEY, "true");
   };
 
-  if (!isMounted || !settings?.isEnabled || !isOpen) return null;
+  if (!isMounted || !activeSettings.isEnabled || !isOpen) return null;
 
-  const buttonText = settings?.buttonText || "Register Now";
-  const buttonLink = settings?.buttonLink || "#";
-  const bannerImage = settings?.bannerImage || "";
+  const buttonText = activeSettings.buttonText || "Register Now";
+  const buttonLink = activeSettings.buttonLink || "https://keralastartupfest.com";
+  const bannerImage = activeSettings.bannerImage || "/ksf-2027-popup.png";
   const isExternal = /^https?:\/\//i.test(buttonLink);
 
   const modalContent = (
@@ -118,15 +131,15 @@ export function BootcampModal() {
             <div className="rounded-xl overflow-hidden bg-[var(--kef-soft)] border border-[var(--kef-line)] mb-4">
               <img
                 src={bannerImage}
-                alt={settings?.title || "KEF Featured Program"}
+                alt={activeSettings.title || "Kerala Startup Fest 2027"}
                 className="w-full h-auto object-contain max-h-[54vh] mx-auto"
                 onError={(e) => {
                   const target = e.currentTarget;
                   if (
                     target.src !==
-                    window.location.origin + "/assets/coffee_with_mathew.jpg"
+                    window.location.origin + "/ksf-2027-popup.png"
                   ) {
-                    target.src = "/assets/coffee_with_mathew.jpg";
+                    target.src = "/ksf-2027-popup.png";
                   }
                 }}
                 data-testid="img-bootcamp-poster"
@@ -138,7 +151,7 @@ export function BootcampModal() {
             id="promo-modal-title"
             className="kef-heading text-xl sm:text-2xl font-extrabold text-[var(--kef-ink)] mb-4"
           >
-            {settings?.title || "Discover KEF’s upcoming programs."}
+            {activeSettings.title || "Kerala Startup Fest 2027"}
           </h2>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:justify-between">
