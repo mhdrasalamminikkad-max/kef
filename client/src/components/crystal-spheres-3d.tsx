@@ -191,8 +191,6 @@ export function CrystalSpheres3D() {
   const { theme } = useTheme();
 
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [localPause, setLocalPause] = useState(false);
-  const [manualOverride, setManualOverride] = useState(false);
 
   const stateRef = useRef({
     elapsed: 0,
@@ -200,25 +198,13 @@ export function CrystalSpheres3D() {
     active: false,
     inView: true,
     raf: 0,
-    localPause: false,
-    manualOverride: false,
     motionDisabled: false,
   });
 
   useEffect(() => {
     stateRef.current.motionDisabled = motionDisabled;
-    if (motionDisabled) {
-      setManualOverride(false);
-      stateRef.current.manualOverride = false;
-    }
   }, [motionDisabled]);
 
-  useEffect(() => {
-    stateRef.current.localPause = localPause;
-    stateRef.current.manualOverride = manualOverride;
-  }, [localPause, manualOverride]);
-
-  const drawFnRef = useRef<((staticView?: boolean) => void) | null>(null);
   const syncFnRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -308,20 +294,12 @@ export function CrystalSpheres3D() {
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     };
 
-    drawFnRef.current = draw;
-
     const isPopupOpen = () =>
       document.body.getAttribute("data-promo-open") === "true";
 
     const shouldRun = () => {
       const s = stateRef.current;
-      return (
-        s.inView &&
-        !document.hidden &&
-        !isPopupOpen() &&
-        !s.localPause &&
-        (!s.motionDisabled || s.manualOverride)
-      );
+      return s.inView && !document.hidden && !isPopupOpen() && !s.motionDisabled;
     };
 
     const tick = (now: number) => {
@@ -349,7 +327,7 @@ export function CrystalSpheres3D() {
         s.frameTime = 0;
       }
       if (!go) {
-        draw(s.motionDisabled && !s.manualOverride);
+        draw(s.motionDisabled);
       }
     };
 
@@ -362,7 +340,7 @@ export function CrystalSpheres3D() {
     });
 
     const rootObserver = new MutationObserver(() => {
-      draw(stateRef.current.motionDisabled && !stateRef.current.manualOverride);
+      draw(stateRef.current.motionDisabled);
     });
     rootObserver.observe(document.documentElement, {
       attributes: true,
@@ -372,8 +350,7 @@ export function CrystalSpheres3D() {
     const onVisChange = () => sync();
     document.addEventListener("visibilitychange", onVisChange);
 
-    const onResize = () =>
-      draw(stateRef.current.motionDisabled && !stateRef.current.manualOverride);
+    const onResize = () => draw(stateRef.current.motionDisabled);
     window.addEventListener("resize", onResize);
 
     const robs =
@@ -421,39 +398,13 @@ export function CrystalSpheres3D() {
         if (vs) gl.deleteShader(vs);
         if (fs) gl.deleteShader(fs);
       }
-      drawFnRef.current = null;
       syncFnRef.current = null;
     };
   }, []);
 
   useEffect(() => {
     syncFnRef.current?.();
-  }, [motionDisabled, localPause, manualOverride, theme]);
-
-  const isPaused = localPause || (motionDisabled && !manualOverride);
-
-  const handlePlayToggle = () => {
-    if (isPaused) {
-      setLocalPause(false);
-      setManualOverride(true);
-      stateRef.current.localPause = false;
-      stateRef.current.manualOverride = true;
-    } else {
-      setLocalPause(true);
-      stateRef.current.localPause = true;
-    }
-    syncFnRef.current?.();
-  };
-
-  const handleReplay = () => {
-    stateRef.current.elapsed = 0;
-    setLocalPause(false);
-    setManualOverride(true);
-    stateRef.current.localPause = false;
-    stateRef.current.manualOverride = true;
-    syncFnRef.current?.();
-    drawFnRef.current?.(false);
-  };
+  }, [motionDisabled, theme]);
 
   return (
     <div
@@ -469,24 +420,6 @@ export function CrystalSpheres3D() {
         <i />
         <i />
         <i />
-      </div>
-      <div className="crystal-controls">
-        <button
-          type="button"
-          onClick={handlePlayToggle}
-          aria-label={isPaused ? "Play 3D animation" : "Pause 3D animation"}
-          data-testid="button-crystal-play"
-        >
-          {isPaused ? "▶ Play" : "Ⅱ Pause"}
-        </button>
-        <button
-          type="button"
-          onClick={handleReplay}
-          aria-label="Replay 3D animation"
-          data-testid="button-crystal-replay"
-        >
-          ↻ Replay
-        </button>
       </div>
       {status === "failed" && (
         <p className="crystal-notice">

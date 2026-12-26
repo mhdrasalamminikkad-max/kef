@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { useMotionPreference } from "@/contexts/motion-context";
 
 const navItems = [
   { label: "Home", href: "/" },
@@ -17,7 +16,6 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [location] = useLocation();
-  const { motionDisabled, reducedByOS, toggleMotion } = useMotionPreference();
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 12);
@@ -46,12 +44,6 @@ export function Header() {
     }
     return location === href;
   };
-
-  const motionTitle = reducedByOS
-    ? "Motion reduced by system setting"
-    : motionDisabled
-    ? "Enable animations"
-    : "Pause animations";
 
   return (
     <header
@@ -117,23 +109,6 @@ export function Header() {
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={toggleMotion}
-            aria-pressed={motionDisabled}
-            aria-label={motionTitle}
-            title={motionTitle}
-            disabled={reducedByOS}
-            data-testid="button-motion-toggle"
-            className={`w-10 h-10 rounded-lg border border-[var(--kef-line)] bg-[var(--kef-paper)] text-[var(--kef-ink)] inline-grid place-items-center text-sm font-bold transition-colors ${
-              motionDisabled
-                ? "border-[var(--kef-cyan-deep)] bg-[var(--kef-soft)]"
-                : "hover:border-[var(--kef-cyan-deep)]"
-            } ${reducedByOS ? "opacity-60 cursor-not-allowed" : ""}`}
-          >
-            {motionDisabled ? "▶" : "Ⅱ"}
-          </button>
-
           <ThemeToggle />
 
           <Link
