@@ -1,41 +1,74 @@
 import { Link, useLocation } from "wouter";
-import { Home, Info, Layers, Users, Phone, UserPlus } from "lucide-react";
-import { motion } from "framer-motion";
+import { Home, Layers, Users, Info, Phone } from "lucide-react";
 
 const navItems = [
   { label: "Home", href: "/", icon: Home },
-  { label: "About", href: "/about", icon: Info },
   { label: "Programs", href: "/programs", icon: Layers },
-  { label: "Join", href: "/membership", icon: Users },
+  { label: "Members", href: "/membership", icon: Users },
+  { label: "About", href: "/about", icon: Info },
   { label: "Contact", href: "/contact", icon: Phone },
 ];
 
 export function MobileNav() {
   const [location] = useLocation();
 
-  const isActive = (href: string) => location === href;
+  const isActive = (href: string) => {
+    if (href === "/") return location === "/";
+    if (href === "/programs") {
+      return (
+        location === "/programs" ||
+        location.startsWith("/programs/") ||
+        location === "/register"
+      );
+    }
+    if (href === "/membership") {
+      return (
+        location === "/membership" || location === "/apply-for-membership"
+      );
+    }
+    return location === href;
+  };
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border safe-area-bottom">
-      <div className="flex items-center justify-around py-2 px-2">
+    <nav
+      aria-label="Mobile bottom navigation"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--kef-paper)]/95 backdrop-blur-md border-t border-[var(--kef-line)] pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_20px_rgba(19,20,22,0.08)] dark:shadow-[0_-4px_20px_rgba(0,0,0,0.4)]"
+      data-testid="mobile-bottom-nav"
+    >
+      <div className="grid grid-cols-5 items-center h-16 px-1">
         {navItems.map((item) => {
           const active = isActive(item.href);
           return (
-            <Link key={item.href} href={item.href}>
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl min-w-[60px] cursor-pointer transition-all duration-200 ${
-                  active 
-                    ? "bg-red-500 text-white shadow-lg shadow-red-500/30" 
-                    : "text-muted-foreground"
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              data-testid={`mobile-bottom-nav-${item.label.toLowerCase()}`}
+              className={`relative flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-colors ${
+                active
+                  ? "text-[var(--kef-ink)]"
+                  : "text-[var(--kef-muted)] hover:text-[var(--kef-ink)]"
+              }`}
+            >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 w-8 h-[3px] rounded-full bg-[var(--kef-red)]"
+                />
+              )}
+              <item.icon
+                className="w-5 h-5"
+                style={active ? { color: "var(--kef-red)" } : undefined}
+                strokeWidth={active ? 2.3 : 1.9}
+                aria-hidden="true"
+              />
+              <span
+                className={`text-[11px] leading-none ${
+                  active ? "font-bold" : "font-medium"
                 }`}
-                data-testid={`mobile-nav-${item.label.toLowerCase()}`}
               >
-                <item.icon className={`w-5 h-5 ${active ? "text-white" : ""}`} />
-                <span className={`text-[10px] mt-1 font-medium ${active ? "text-white" : ""}`}>
-                  {item.label}
-                </span>
-              </motion.div>
+                {item.label}
+              </span>
             </Link>
           );
         })}
