@@ -157,16 +157,31 @@ export default function ProgramRegistrationPage({ programId }: ProgramRegistrati
   }, [program]);
 
   return (
-    <Section className="py-12">
-      <div className="max-w-2xl mx-auto">
-        {program && (
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">{program.title}</h1>
-            <p className="text-muted-foreground">{program.description}</p>
-          </div>
-        )}
+    <div className="bg-[var(--kef-paper)] pb-14">
+      <section className="bg-[var(--kef-soft)] py-9 border-b border-[var(--kef-line)]">
+        <div className="kef-wrap max-w-3xl">
+          {program ? (
+            <>
+              <h1 className="kef-heading text-[clamp(28px,3.4vw,44px)] font-extrabold text-[var(--kef-ink)] mb-2">
+                Register for {program.title}
+              </h1>
+              <p className="text-base text-[var(--kef-muted)]">{program.description}</p>
+            </>
+          ) : (
+            <>
+              <h1 className="kef-heading text-[clamp(28px,3.4vw,44px)] font-extrabold text-[var(--kef-ink)] mb-2">
+                Program Registration
+              </h1>
+              <p className="text-base text-[var(--kef-muted)]">
+                Complete your details and payment verification below.
+              </p>
+            </>
+          )}
+        </div>
+      </section>
 
-        <Card className="shadow-lg border-t-4 border-t-primary">
+      <div className="kef-wrap max-w-3xl mt-8">
+        <Card className="kef-card border-t-[4px] border-t-[var(--kef-yellow-deep)]">
           <CardHeader>
             <CardTitle className="text-2xl">Register for Program</CardTitle>
             <CardDescription>Please fill in your details and complete the payment step</CardDescription>
@@ -476,7 +491,7 @@ export default function ProgramRegistrationPage({ programId }: ProgramRegistrati
               {/* Submit Button */}
               <Button
                 type="submit"
-                className="w-full text-base font-bold py-6 shadow-md"
+                className="w-full kef-btn kef-btn-yellow text-base font-bold py-6"
                 disabled={registerMutation.isPending || isUploading}
                 size="lg"
               >
@@ -496,7 +511,7 @@ export default function ProgramRegistrationPage({ programId }: ProgramRegistrati
           </CardContent>
         </Card>
       </div>
-    </Section>
+    </div>
   );
 }
 

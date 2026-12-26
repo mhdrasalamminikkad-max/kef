@@ -43,8 +43,9 @@ export function initializePerformanceMonitoring() {
     try {
       const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-          if (entry.entryType === 'first-input') {
-            const interactionDelay = entry.processingStart - entry.startTime;
+          if (entry.entryType === 'first-input' && 'processingStart' in entry) {
+            const fidEntry = entry as PerformanceEventTiming;
+            const interactionDelay = fidEntry.processingStart - fidEntry.startTime;
             console.log(`First Input Delay: ${interactionDelay}ms`);
           }
         }

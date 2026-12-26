@@ -4,12 +4,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
+import { MotionProvider } from "@/contexts/motion-context";
 import { RegistrationProvider } from "@/contexts/registration-context";
 import { Layout } from "@/components/layout";
 import { useSecretCode } from "@/hooks/use-secret-code";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { ScrollProgress } from "@/components/animations";
-import { useEffect } from "react";
 import React from "react";
 
 import Home from "@/pages/home";
@@ -49,7 +49,9 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/about" component={About} />
               <Route path="/programs" component={Programs} />
-              <Route path="/programs/:id/register" component={({ id }: { id: string }) => <ProgramRegistrationPage programId={id} />} />
+              <Route path="/programs/:id/register">
+                {(params) => <ProgramRegistrationPage programId={params.id} />}
+              </Route>
               <Route path="/programs/:id" component={ProgramDetail} />
               <Route path="/membership" component={Membership} />
               <Route path="/apply-for-membership" component={ApplyForMembership} />
@@ -74,21 +76,22 @@ function SecretCodeListener({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-
 function App() {
   return (
     <ThemeProvider defaultTheme="light" storageKey="kef-theme">
-      <QueryClientProvider client={queryClient}>
-        <ScrollProgress />
-        <TooltipProvider>
-          <RegistrationProvider>
-            <SecretCodeListener>
-              <Router />
-            </SecretCodeListener>
-            <Toaster />
-          </RegistrationProvider>
-        </TooltipProvider>
-      </QueryClientProvider>
+      <MotionProvider>
+        <QueryClientProvider client={queryClient}>
+          <ScrollProgress />
+          <TooltipProvider>
+            <RegistrationProvider>
+              <SecretCodeListener>
+                <Router />
+              </SecretCodeListener>
+              <Toaster />
+            </RegistrationProvider>
+          </TooltipProvider>
+        </QueryClientProvider>
+      </MotionProvider>
     </ThemeProvider>
   );
 }

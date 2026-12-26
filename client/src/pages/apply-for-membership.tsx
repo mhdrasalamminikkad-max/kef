@@ -1,16 +1,15 @@
-import { useState, useRef } from "react";
-import { motion } from "framer-motion";
-import { 
-  CheckCircle2,
+import { useState, useRef, useEffect } from "react";
+import { Link } from "wouter";
+import {
   CheckCircle,
-  Sparkles,
   UserPlus,
   Loader2,
   Upload,
   X,
   IndianRupee,
   CreditCard,
-  Copy
+  Copy,
+  ArrowLeft,
 } from "lucide-react";
 import qrCodeImage from "@assets/IMG_3535_1764520833105_1764610343427_1765297402185.png";
 import { Section, SectionHeader } from "@/components/section";
@@ -66,21 +65,46 @@ export function ApplyForMembership() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    organization: "",
-    designation: "",
-    membershipType: "",
-    interests: "",
-    message: "",
-    paymentAmount: "",
-    paymentScreenshot: "",
-    utrNumber: "",
-    payerUpiId: "",
-    paymentDate: ""
+  const [formData, setFormData] = useState(() => {
+    const params =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : null;
+    const typeParam = params?.get("type") || "";
+    const validType = ["student", "individual", "corporate", "institutional"].includes(
+      typeParam
+    )
+      ? typeParam
+      : "";
+    return {
+      fullName: "",
+      email: "",
+      phone: "",
+      organization: "",
+      designation: "",
+      membershipType: validType,
+      interests: "",
+      message: "",
+      paymentAmount: "",
+      paymentScreenshot: "",
+      utrNumber: "",
+      payerUpiId: "",
+      paymentDate: "",
+    };
   });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const typeParam = params.get("type");
+    if (
+      typeParam &&
+      ["student", "individual", "corporate", "institutional"].includes(typeParam)
+    ) {
+      setFormData((prev) =>
+        prev.membershipType ? prev : { ...prev, membershipType: typeParam }
+      );
+    }
+  }, []);
 
   const priceData = formData.membershipType ? membershipPricing[formData.membershipType] : null;
   const currentPrice = priceData?.special || 0;
@@ -152,20 +176,28 @@ export function ApplyForMembership() {
   };
 
   return (
-    <div className="min-h-screen pt-20 pb-10">
-      <Section>
-        <SectionHeader 
-          title="Apply for Membership" 
-          subtitle="Join Kerala Economic Forum and unlock exclusive benefits"
-        />
-        <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
+    <div className="bg-[var(--kef-paper)] pb-14">
+      <section className="bg-[var(--kef-soft)] py-9 border-b border-[var(--kef-line)]">
+        <div className="kef-wrap max-w-3xl">
+          <Link
+            href="/membership"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--kef-ink)] hover:underline mb-4"
           >
-            <Card className="overflow-visible">
+            <ArrowLeft className="w-4 h-4" />
+            Back to membership
+          </Link>
+          <h1 className="kef-heading text-[clamp(30px,3.6vw,48px)] font-extrabold text-[var(--kef-ink)]">
+            Apply for membership
+          </h1>
+          <p className="mt-2.5 text-base text-[var(--kef-muted)]">
+            Join Kerala Economic Forum and unlock exclusive ecosystem benefits.
+          </p>
+        </div>
+      </section>
+
+      <div className="kef-wrap max-w-3xl mt-8">
+        <div>
+          <Card className="kef-card overflow-visible">
               <CardContent className="p-6 sm:p-8">
                 {isSubmitted ? (
                   <div className="space-y-8">
@@ -531,7 +563,7 @@ export function ApplyForMembership() {
 
                     <Button 
                       type="submit" 
-                      className="w-full bg-red-500 hover:bg-red-600 text-white py-6"
+                      className="w-full kef-btn kef-btn-yellow py-6"
                       disabled={submitMutation.isPending}
                       data-testid="button-submit-membership"
                     >
@@ -551,9 +583,8 @@ export function ApplyForMembership() {
                 )}
               </CardContent>
             </Card>
-          </motion.div>
         </div>
-      </Section>
+      </div>
     </div>
   );
 }

@@ -1,45 +1,11 @@
-import { memo, useMemo } from "react";
-import { motion } from "framer-motion";
+import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { 
-  Rocket, 
-  Users, 
-  GraduationCap, 
-  Building2,
-  Lightbulb,
-  Briefcase,
-  CheckCircle2,
-  ArrowRight,
-  Sparkles,
-  Loader2,
-  LucideIcon,
-  Play,
-  Clock,
-  History
-} from "lucide-react";
-import { Section, SectionHeader } from "@/components/section";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, CheckCircle2, Loader2, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Floating3DShapes } from "@/components/animations";
+import { ProgramsHeroArt, ProgramCardArtwork } from "@/components/kef-artwork";
+import { RevealCard } from "@/components/animations";
 import type { Program } from "@shared/schema";
-
-const iconMap: Record<string, LucideIcon> = {
-  Rocket,
-  Building2,
-  Users,
-  Briefcase,
-  GraduationCap,
-  Lightbulb,
-};
-
-const gradientBgMap: Record<string, string> = {
-  purple: "bg-purple-500",
-  blue: "bg-blue-500",
-  teal: "bg-teal-500",
-  orange: "bg-orange-500",
-};
 
 const workshopTopics = [
   "Business Model Canvas",
@@ -47,306 +13,330 @@ const workshopTopics = [
   "Marketing on Zero Budget",
   "Pitching Skills",
   "Startup Mindset",
-  "Leadership for Young Entrepreneurs"
+  "Leadership for Young Entrepreneurs",
 ];
 
-const statusConfig = {
-  live: { 
-    label: "Live Now", 
-    bgClass: "bg-green-500/20", 
-    textClass: "text-green-600 dark:text-green-400",
-    icon: Play
+type FilterTab = "all" | "live" | "upcoming" | "past";
+
+const filterTabs: Array<{ id: FilterTab; label: string }> = [
+  { id: "all", label: "All programs" },
+  { id: "live", label: "Live" },
+  { id: "upcoming", label: "Upcoming" },
+  { id: "past", label: "Completed" },
+];
+
+const statusConfig: Record<
+  string,
+  { label: string; dotClass: string; badgeClass: string }
+> = {
+  live: {
+    label: "Live",
+    dotClass: "bg-[var(--kef-cyan-deep)]",
+    badgeClass: "bg-[var(--kef-cyan)]/25 text-[var(--kef-ink)]",
   },
-  upcoming: { 
-    label: "Upcoming", 
-    bgClass: "bg-blue-500/20", 
-    textClass: "text-blue-600 dark:text-blue-400",
-    icon: Clock
+  upcoming: {
+    label: "Upcoming",
+    dotClass: "bg-[var(--kef-yellow-deep)]",
+    badgeClass: "bg-[var(--kef-yellow)]/35 text-[var(--kef-ink)]",
   },
-  past: { 
-    label: "Completed", 
-    bgClass: "bg-gray-500/20", 
-    textClass: "text-gray-600 dark:text-gray-400",
-    icon: History
+  past: {
+    label: "Completed",
+    dotClass: "bg-[var(--kef-muted)]",
+    badgeClass: "bg-[var(--kef-soft)] text-[var(--kef-muted)]",
   },
 };
 
-// OPTIMIZED: Memoized ProgramCard with reduced animation
-const ProgramCard = memo(function ProgramCard({ 
-  program, 
-  index
-}: { 
-  program: Program; 
-  index: number;
-}) {
-  const IconComponent = iconMap[program.icon] || Rocket;
-  const iconBgClass = gradientBgMap[program.gradient] || gradientBgMap.purple;
-  const status = statusConfig[program.programStatus as keyof typeof statusConfig] || statusConfig.upcoming;
-  const StatusIcon = status.icon;
-  
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: index * 0.1 }}
-      className="w-full"
-    >
-      <Link href={`/programs/${program.id}`}>
-        <Card 
-          className="overflow-visible cursor-pointer hover-elevate active-elevate-2"
-          data-testid={`card-program-${program.id}`}
-        >
-          <CardContent className="p-6">
-            <div className="flex items-start gap-4">
-              <div className={`w-12 h-12 ${iconBgClass} rotate-45 flex-shrink-0 flex items-center justify-center`}>
-                <IconComponent className={`w-6 h-6 -rotate-45 ${program.gradient === 'orange' ? 'text-black' : 'text-white'}`} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-semibold text-foreground mb-1">
-                  {program.title}
-                </h3>
-                <div className="h-1 w-16 bg-gradient-to-r from-primary to-transparent rounded-full mb-3" />
-                <p className="text-sm text-muted-foreground line-clamp-2">
-                  {program.description}
-                </p>
-              </div>
-              <ArrowRight className="w-5 h-5 text-muted-foreground flex-shrink-0 mt-1" />
-            </div>
-          </CardContent>
-        </Card>
-      </Link>
-    </motion.div>
-  );
-});
-
 export default function Programs() {
+  const [selectedFilter, setSelectedFilter] = useState<FilterTab>("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
   const { data: programsList, isLoading } = useQuery<Program[]>({
     queryKey: ["/api/programs"],
   });
 
-  // OPTIMIZED: Memoize filtered lists to prevent unnecessary recalculations
-  const { livePrograms, upcomingPrograms, pastPrograms } = useMemo(() => ({
-    livePrograms: programsList?.filter(p => p.programStatus === 'live') || [],
-    upcomingPrograms: programsList?.filter(p => p.programStatus === 'upcoming') || [],
-    pastPrograms: programsList?.filter(p => p.programStatus === 'past') || [],
-  }), [programsList]);
+  const filteredPrograms = useMemo(() => {
+    const list = programsList || [];
+    const q = searchQuery.trim().toLowerCase();
+    return list.filter((p) => {
+      const matchesStatus =
+        selectedFilter === "all" || p.programStatus === selectedFilter;
+      const matchesSearch =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [programsList, selectedFilter, searchQuery]);
 
   return (
     <>
-      <section className="relative overflow-hidden min-h-[400px] lg:min-h-[450px] flex items-center">
-        <div className="absolute inset-0 hero-gradient-animated" />
-        <div className="absolute inset-0 bg-black/20" />
-        <div className="absolute inset-0 geometric-grid" />
-        <Floating3DShapes />
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 -left-20 w-60 h-60 bg-cyan-400/10 rounded-full blur-3xl" />
-          <div className="absolute top-10 right-10 w-20 h-20 border border-white/10 rotate-45" />
-          <div className="absolute bottom-20 left-10 w-16 h-16 border border-white/10 rotate-12" />
-        </div>
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 w-full text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Badge className="glass-panel text-white border-white/20 mb-6 py-1.5 px-4">
-              <Sparkles className="w-3 h-3 mr-2" />
-              Learn & Grow
-            </Badge>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="font-bold text-white leading-tight tracking-tight text-3xl sm:text-4xl lg:text-5xl mb-4 hero-text-shadow"
-            data-testid="text-programs-title"
-          >
-            Our Programs
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="text-lg text-white/90 max-w-3xl mx-auto"
-            data-testid="text-programs-intro"
-          >
-            We offer a range of programs designed to empower entrepreneurs, students, businesses, and institutions. Click on any program to learn more.
-          </motion.p>
+      {/* COMPACT HERO */}
+      <section className="bg-[var(--kef-soft)] py-9 md:py-12 border-b border-[var(--kef-line)]">
+        <div className="kef-wrap grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] items-center gap-8">
+          <div>
+            <h1
+              className="kef-heading text-[clamp(36px,4.2vw,60px)] font-extrabold text-[var(--kef-ink)]"
+              data-testid="text-programs-title"
+            >
+              Programs that move ideas{" "}
+              <span className="text-[var(--kef-red)]">forward.</span>
+            </h1>
+            <p
+              className="mt-4 text-base md:text-xl text-[var(--kef-muted)] leading-relaxed max-w-xl"
+              data-testid="text-programs-intro"
+            >
+              Discover opportunities to learn, connect and grow with Kerala’s entrepreneurial ecosystem.
+            </p>
+          </div>
+          <ProgramsHeroArt />
         </div>
       </section>
 
-      {isLoading ? (
-        <Section>
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      {/* EXPLORE PROGRAMS: SEARCH + FILTER TABS + CARDS */}
+      <section className="py-10 md:py-12 bg-[var(--kef-paper)]">
+        <div className="kef-wrap">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <h2 className="kef-heading text-[clamp(28px,3vw,44px)] font-extrabold text-[var(--kef-ink)]">
+              Explore programs
+            </h2>
+
+            <div className="relative w-full md:w-[340px]">
+              <Search
+                className="w-4 h-4 text-[var(--kef-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search programs"
+                aria-label="Search programs"
+                data-testid="input-search-programs"
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[var(--kef-line)] bg-[var(--kef-paper)] text-[var(--kef-ink)] text-sm focus:border-[var(--kef-cyan-deep)] focus:outline-none"
+              />
+            </div>
           </div>
-        </Section>
-      ) : (
-        <>
-          {livePrograms.length > 0 && (
-            <Section>
-              <SectionHeader
-                title="Live Programs"
-                subtitle="Currently running programs - Register now!"
-              />
-              <div className="space-y-3">
-                {livePrograms.map((program, index) => (
-                  <ProgramCard
-                    key={program.id}
-                    program={program}
-                    index={index}
-                  />
-                ))}
-              </div>
-            </Section>
-          )}
 
-          {/* UPCOMING PROGRAMS */}
-          {upcomingPrograms.length > 0 && (
-            <Section background={livePrograms.length > 0 ? "muted" : undefined}>
-              <SectionHeader
-                title="Upcoming Programs"
-                subtitle="Stay tuned for these exciting programs coming soon"
-              />
-              <div className="space-y-3">
-                {upcomingPrograms.map((program, index) => (
-                  <ProgramCard
-                    key={program.id}
-                    program={program}
-                    index={index}
-                  />
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {/* PAST PROGRAMS */}
-          {pastPrograms.length > 0 && (
-            <Section background={(livePrograms.length > 0 && upcomingPrograms.length === 0) || (livePrograms.length === 0 && upcomingPrograms.length > 0) ? "muted" : undefined}>
-              <SectionHeader
-                title="Past Programs"
-                subtitle="Completed programs that made an impact"
-              />
-              <div className="space-y-3">
-                {pastPrograms.map((program, index) => (
-                  <ProgramCard
-                    key={program.id}
-                    program={program}
-                    index={index}
-                  />
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {/* No programs message */}
-          {livePrograms.length === 0 && upcomingPrograms.length === 0 && pastPrograms.length === 0 && (
-            <Section>
-              <div className="text-center py-12 text-muted-foreground">
-                No programs available at the moment. Check back soon!
-              </div>
-            </Section>
-          )}
-        </>
-      )}
-
-      <Section background="muted">
-        <SectionHeader
-          title="Campus Entrepreneurship Initiatives"
-          description="We believe the next generation of Kerala's entrepreneurs is sitting in classrooms today. KEF supports colleges and institutions to build entrepreneurship culture inside campuses."
-        />
-
-        <div className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3 }}
+          <div
+            className="flex flex-wrap items-center gap-2.5 mb-7"
+            role="tablist"
+            aria-label="Filter programs by status"
           >
-            <Card className="overflow-visible">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-4" data-testid="text-fest-title">
+            {filterTabs.map((tab) => {
+              const active = selectedFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedFilter(tab.id)}
+                  data-testid={`filter-programs-${tab.id}`}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold border transition-colors ${
+                    active
+                      ? "bg-[var(--kef-ink)] text-[var(--kef-paper)] border-[var(--kef-ink)]"
+                      : "bg-[var(--kef-paper)] text-[var(--kef-ink)] border-[var(--kef-line)] hover:bg-[var(--kef-soft)]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {isLoading ? (
+            <div className="flex justify-center py-16">
+              <Loader2 className="w-8 h-8 animate-spin text-[var(--kef-red)]" />
+            </div>
+          ) : filteredPrograms.length === 0 ? (
+            <div className="kef-card p-10 text-center text-[var(--kef-muted)]">
+              No programs match your current filter.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredPrograms.map((program, index) => {
+                const status =
+                  statusConfig[program.programStatus] || statusConfig.upcoming;
+                return (
+                  <RevealCard key={program.id} delay={index * 0.04}>
+                    <article
+                      className="kef-card kef-card-interactive h-full flex flex-col overflow-hidden"
+                      data-testid={`card-program-${program.id}`}
+                    >
+                      <Link href={`/programs/${program.id}`} className="block">
+                        <div className="aspect-[2/1] w-full overflow-hidden bg-[var(--kef-soft)] border-b border-[var(--kef-line)]">
+                          {program.bannerImage ? (
+                            <img
+                              src={program.bannerImage}
+                              alt={program.title}
+                              className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.04]"
+                            />
+                          ) : (
+                            <ProgramCardArtwork index={index} />
+                          )}
+                        </div>
+                      </Link>
+
+                      <div className="p-5 flex-1 flex flex-col">
+                        <h3 className="text-xl font-bold text-[var(--kef-ink)] tracking-tight">
+                          {program.title}
+                        </h3>
+                        <span
+                          className={`mt-2 inline-flex items-center gap-1.5 w-max text-xs font-bold px-2.5 py-1 rounded-full ${status.badgeClass}`}
+                        >
+                          <span
+                            className={`w-2 h-2 rounded-full ${status.dotClass}`}
+                            aria-hidden="true"
+                          />
+                          {status.label}
+                        </span>
+                        <p className="mt-3 text-[15px] text-[var(--kef-muted)] leading-relaxed line-clamp-3">
+                          {program.description}
+                        </p>
+
+                        <div className="mt-auto pt-5 flex items-center justify-between gap-3">
+                          <Link
+                            href={`/programs/${program.id}`}
+                            className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--kef-ink)] hover:underline"
+                          >
+                            View details
+                            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                          </Link>
+
+                          {program.programStatus === "live" && (
+                            <Link
+                              href={
+                                program.registerUrl ||
+                                `/programs/${program.id}/register`
+                              }
+                              className="text-xs font-bold px-3 py-1.5 rounded-md bg-[var(--kef-yellow)] text-[#131416] hover:brightness-95"
+                            >
+                              Register
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  </RevealCard>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CAMPUS ENTREPRENEURSHIP INITIATIVES (PRESERVED CONTENT) */}
+      <section className="py-10 md:py-14 bg-[var(--kef-soft)] border-t border-[var(--kef-line)]">
+        <div className="kef-wrap">
+          <div className="max-w-3xl mb-8">
+            <h2 className="kef-heading text-[clamp(26px,2.8vw,40px)] font-extrabold text-[var(--kef-ink)]">
+              Campus Entrepreneurship Initiatives
+            </h2>
+            <p className="mt-2.5 text-base text-[var(--kef-muted)] leading-relaxed">
+              We believe the next generation of Kerala&apos;s entrepreneurs is sitting in classrooms today. KEF supports colleges and institutions to build entrepreneurship culture inside campuses.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <RevealCard>
+              <div className="kef-card p-6 h-full border-t-[4px] border-t-[var(--kef-red)]">
+                <h3
+                  className="text-xl font-bold text-[var(--kef-ink)] mb-4"
+                  data-testid="text-fest-title"
+                >
                   Management Fest Support
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {["Judging", "Event and games rounds planning", "Sponsorship", "Expert lectures", "Workshop modules", "How colleges can invite KEF"].map((item, i) => (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    "Judging",
+                    "Event and games rounds planning",
+                    "Sponsorship",
+                    "Expert lectures",
+                    "Workshop modules",
+                    "How colleges can invite KEF",
+                  ].map((item) => (
                     <div key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-cyan-500 flex-shrink-0" />
-                      <span className="text-sm text-muted-foreground">{item}</span>
+                      <CheckCircle2
+                        className="w-4 h-4 text-[var(--kef-cyan-deep)] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm text-[var(--kef-muted)]">{item}</span>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </RevealCard>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card className="overflow-visible">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-4" data-testid="text-workshops-title">
+            <RevealCard delay={0.05}>
+              <div className="kef-card p-6 h-full border-t-[4px] border-t-[var(--kef-yellow-deep)]">
+                <h3
+                  className="text-xl font-bold text-[var(--kef-ink)] mb-4"
+                  data-testid="text-workshops-title"
+                >
                   Entrepreneurship Workshops
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {workshopTopics.map((topic, i) => (
-                    <Badge key={topic} variant="secondary" data-testid={`badge-workshop-${i}`}>
+                    <Badge
+                      key={topic}
+                      variant="secondary"
+                      className="bg-[var(--kef-soft)] text-[var(--kef-ink)] border border-[var(--kef-line)] font-semibold"
+                      data-testid={`badge-workshop-${i}`}
+                    >
                       {topic}
                     </Badge>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </RevealCard>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card className="overflow-visible">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-4" data-testid="text-challenges-title">
+            <RevealCard delay={0.1}>
+              <div className="kef-card p-6 h-full border-t-[4px] border-t-[var(--kef-cyan-deep)]">
+                <h3
+                  className="text-xl font-bold text-[var(--kef-ink)] mb-3"
+                  data-testid="text-challenges-title"
+                >
                   Campus Startup Challenges
                 </h3>
-                <p className="text-muted-foreground" data-testid="text-challenges-desc">
+                <p
+                  className="text-sm text-[var(--kef-muted)] leading-relaxed"
+                  data-testid="text-challenges-desc"
+                >
                   Competitions designed to identify, nurture, and support student entrepreneurs with real business potential.
                 </p>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </RevealCard>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card className="overflow-visible">
-              <CardContent className="p-6">
-                <h3 className="text-xl font-bold text-foreground mb-4" data-testid="text-incubation-title">
+            <RevealCard delay={0.15}>
+              <div className="kef-card p-6 h-full border-t-[4px] border-t-[var(--kef-red)]">
+                <h3
+                  className="text-xl font-bold text-[var(--kef-ink)] mb-3"
+                  data-testid="text-incubation-title"
+                >
                   Campus Incubation Support
                 </h3>
-                <p className="text-muted-foreground mb-4">KEF helps build:</p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {["Startup labs", "Innovation cells", "Mini incubators", "Entrepreneurship clubs"].map((item, i) => (
+                <p className="text-sm text-[var(--kef-muted)] mb-3">KEF helps build:</p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    "Startup labs",
+                    "Innovation cells",
+                    "Mini incubators",
+                    "Entrepreneurship clubs",
+                  ].map((item) => (
                     <div key={item} className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-red-500 flex-shrink-0" />
-                      <span className="text-sm text-muted-foreground">{item}</span>
+                      <CheckCircle2
+                        className="w-4 h-4 text-[var(--kef-red)] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="text-sm text-[var(--kef-muted)]">{item}</span>
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+              </div>
+            </RevealCard>
+          </div>
         </div>
-      </Section>
+      </section>
     </>
   );
 }

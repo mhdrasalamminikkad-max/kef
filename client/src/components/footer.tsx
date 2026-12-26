@@ -1,161 +1,111 @@
 import { Link } from "wouter";
-import { 
-  Instagram, 
-  Facebook,
-  Mail, 
-  Phone, 
-  MapPin,
-  ArrowRight
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Instagram, Facebook } from "lucide-react";
 
-const footerLinks = {
-  pages: [
-    { label: "Home", href: "/" },
-    { label: "Programs", href: "/programs" },
-    { label: "Membership", href: "/membership" },
-    { label: "Partners", href: "/partners" },
-    { label: "About Us", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ],
-  policies: [
-    { label: "Terms & Conditions", href: "/terms" },
-    { label: "Privacy Policy", href: "/privacy" },
-    { label: "Refund Policy", href: "/refund-policy" },
-    { label: "Shipping & Delivery", href: "/shipping-policy" },
-  ],
-};
+const mainLinks = [
+  { label: "Home", href: "/" },
+  { label: "Programs", href: "/programs" },
+  { label: "Membership", href: "/membership" },
+  { label: "Partners", href: "/partners" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
 
-const socialLinks = [
-  { icon: Instagram, href: "https://www.instagram.com/kerala.economic.forum?igsh=MThoMXFqdXEzdnM2cA==", label: "Instagram" },
-  { icon: Facebook, href: "https://www.facebook.com/share/17kPGZQci3/?mibextid=wwXIfr", label: "Facebook" },
+const legalLinks = [
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Refund Policy", href: "/refund-policy" },
+  { label: "Shipping Policy", href: "/shipping-policy" },
 ];
 
 export function Footer() {
   return (
-    <footer className="relative bg-slate-900 dark:bg-slate-950 text-slate-300 overflow-hidden">
-      {/* Geometric background elements */}
-      <div className="absolute inset-0 geometric-dots opacity-30" />
-      <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/5 rotate-45 -translate-y-1/2 translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-500/5 rotate-45 translate-y-1/2 -translate-x-1/2" />
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <img src="/logo.png" alt="KEF Logo" className="w-10 h-10 rounded-lg" />
-              <div className="flex flex-col">
-                <span className="font-bold text-lg leading-tight text-white">
-                  Kerala Economic Forum
-                </span>
-                <span className="text-xs text-slate-400 leading-tight">
-                  Empowering Entrepreneurs
-                </span>
-              </div>
-            </div>
-            <p className="text-sm text-slate-400 mb-6 max-w-sm">
-              A statewide non-profit movement empowering entrepreneurs, startups, students, 
-              institutions, and innovators to build, grow, and transform Kerala's economic future.
-            </p>
-            
-            <div className="space-y-3 mb-6">
-              <div className="flex items-center gap-3 text-sm">
-                <div className="w-8 h-8 rotate-45 bg-cyan-500/20 flex items-center justify-center">
-                  <Mail className="w-4 h-4 text-cyan-400 -rotate-45" />
-                </div>
-                <span>keralaeconomicforum.com</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <div className="w-8 h-8 rotate-45 bg-cyan-500/20 flex items-center justify-center">
-                  <Phone className="w-4 h-4 text-cyan-400 -rotate-45" />
-                </div>
-                <span>+91 9072344431</span>
-              </div>
-              <div className="flex items-start gap-3 text-sm">
-                <div className="w-8 h-8 rotate-45 bg-cyan-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <MapPin className="w-4 h-4 text-cyan-400 -rotate-45" />
-                </div>
-                <span>Level 3, Venture Arcade, Mavoor Rd, above Croma, Thondayad, Kozhikode, Kerala 673016</span>
-              </div>
-            </div>
+    <footer className="bg-[#121212] text-white border-t border-white/10 mt-8">
+      <div className="kef-wrap py-10">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+          {/* Brand + Copyright */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <Link href="/" className="flex items-center gap-3 shrink-0">
+              <img
+                src="/logo.png"
+                alt="Kerala Economic Forum logo"
+                className="w-10 h-10 object-contain rounded-md bg-white/5 p-0.5"
+              />
+              <span className="font-extrabold text-sm leading-[0.98] tracking-[-0.04em] text-white">
+                Kerala
+                <br />
+                Economic
+                <br />
+                Forum
+              </span>
+            </Link>
 
-            <div className="flex gap-3">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  className="w-10 h-10 rotate-45 bg-slate-800 hover:bg-red-500 flex items-center justify-center transition-colors"
-                  aria-label={social.label}
-                  data-testid={`social-${social.label.toLowerCase()}`}
+            <span className="hidden sm:block h-8 w-px bg-white/20" aria-hidden="true" />
+
+            <div>
+              <p className="text-sm text-neutral-300">
+                © {new Date().getFullYear()} Kerala Economic Forum. All rights reserved.
+              </p>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Venture Arcade, Mavoor Rd, Thondayad, Kozhikode · +91 9072344431
+              </p>
+            </div>
+          </div>
+
+          {/* Nav + Legal + Social */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {mainLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  data-testid={`footer-link-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+                  className="text-neutral-300 hover:text-[var(--kef-yellow)] transition-colors"
                 >
-                  <social.icon className="w-4 h-4 -rotate-45" />
-                </a>
+                  {link.label}
+                </Link>
               ))}
-            </div>
-          </div>
+            </nav>
 
-          <div>
-            <h3 className="font-semibold text-white mb-4">Pages</h3>
-            <ul className="space-y-2">
-              {footerLinks.pages.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>
-                    <span className="text-sm text-slate-400 hover:text-yellow-300 cursor-pointer transition-colors flex items-center gap-2 group" data-testid={`footer-link-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      {link.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-white mb-4">Legal</h3>
-            <ul className="space-y-2">
-              {footerLinks.policies.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>
-                    <span className="text-sm text-slate-400 hover:text-yellow-300 cursor-pointer transition-colors flex items-center gap-2 group" data-testid={`footer-link-${link.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                      <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      {link.label}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            
-            <h3 className="font-semibold text-white mb-4 mt-6">Connect</h3>
-            <ul className="space-y-2">
-              <li>
-                <a href="https://www.instagram.com/kerala.economic.forum?igsh=MThoMXFqdXEzdnM2cA==" className="text-sm text-slate-400 hover:text-yellow-300 transition-colors flex items-center gap-2 group" target="_blank" rel="noopener noreferrer">
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  Instagram
-                </a>
-              </li>
-              <li>
-                <a href="https://www.facebook.com/share/17kPGZQci3/?mibextid=wwXIfr" className="text-sm text-slate-400 hover:text-yellow-300 transition-colors flex items-center gap-2 group" target="_blank" rel="noopener noreferrer">
-                  <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  Facebook
-                </a>
-              </li>
-            </ul>
-            
-            <div className="mt-6">
-              <Link href="/membership">
-                <Button className="btn-angular bg-yellow-400 text-black hover:bg-yellow-300 font-semibold text-sm" data-testid="footer-join-button">
-                  Join the Forum
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </Link>
+            <div className="flex items-center gap-3">
+              <a
+                href="https://www.instagram.com/kerala.economic.forum?igsh=MThoMXFqdXEzdnM2cA=="
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                data-testid="social-instagram"
+                className="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-neutral-300 hover:text-[var(--kef-yellow)] hover:border-[var(--kef-yellow)] transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
+              </a>
+              <a
+                href="https://www.facebook.com/share/17kPGZQci3/?mibextid=wwXIfr"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                data-testid="social-facebook"
+                className="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-neutral-300 hover:text-[var(--kef-yellow)] hover:border-[var(--kef-yellow)] transition-colors"
+              >
+                <Facebook className="w-4 h-4" />
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-slate-800">
-          <p className="text-center text-sm text-slate-500">
-            © {new Date().getFullYear()} Kerala Economic Forum. All rights reserved.
-          </p>
+        {/* Legal Row */}
+        <div className="mt-7 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-400">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {legalLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                data-testid={`footer-link-${link.label.toLowerCase().replace(/\s+/g, "-")}`}
+                className="hover:text-white transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <span>Empowering Kerala&apos;s entrepreneurs.</span>
         </div>
       </div>
     </footer>

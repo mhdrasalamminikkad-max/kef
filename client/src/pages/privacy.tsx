@@ -5,27 +5,28 @@ import { Button } from "@/components/ui/button";
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 py-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/">
-            <Button variant="ghost" className="text-white mb-4" data-testid="button-back-home">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center"
+    <div className="min-h-screen bg-[var(--kef-paper)]">
+      <div className="bg-[var(--kef-soft)] border-b border-[var(--kef-line)] py-10 px-4">
+        <div className="kef-wrap max-w-4xl">
+          <Link
+            href="/"
+            data-testid="button-back-home"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--kef-ink)] hover:underline mb-4"
           >
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-white/10 rounded-full mb-4">
-              <Shield className="w-8 h-8 text-white" />
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
+          <div className="flex items-center gap-4">
+            <span className="w-12 h-12 rounded-xl bg-[var(--kef-paper)] border border-[var(--kef-line)] inline-grid place-items-center shrink-0">
+              <Shield className="w-6 h-6 text-[var(--kef-cyan-deep)]" />
+            </span>
+            <div>
+              <h1 className="kef-heading text-3xl md:text-4xl font-extrabold text-[var(--kef-ink)]">
+                Privacy Policy
+              </h1>
+              <p className="text-sm text-[var(--kef-muted)] mt-1">Last updated: December 2025</p>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Privacy Policy</h1>
-            <p className="text-white/70">Last updated: December 2025</p>
-          </motion.div>
+          </div>
         </div>
       </div>
 

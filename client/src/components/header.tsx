@@ -1,118 +1,208 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, UserPlus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { motion, AnimatePresence } from "framer-motion";
+import { useMotionPreference } from "@/contexts/motion-context";
 
 const navItems = [
   { label: "Home", href: "/" },
-  { label: "Programs", href: "/programs" },
+  { label: "Programs", href: "/programs", hasChevron: true },
   { label: "Membership", href: "/membership" },
   { label: "Partners", href: "/partners" },
-  { label: "About Us", href: "/about" },
+  { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [location] = useLocation();
+  const { motionDisabled, reducedByOS, toggleMotion } = useMotionPreference();
 
-  const isActive = (href: string) => location === href;
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location]);
+
+  const isActive = (href: string) => {
+    if (href === "/") return location === "/";
+    if (href === "/programs") {
+      return (
+        location === "/programs" ||
+        location.startsWith("/programs/") ||
+        location === "/register"
+      );
+    }
+    if (href === "/membership") {
+      return (
+        location === "/membership" || location === "/apply-for-membership"
+      );
+    }
+    return location === href;
+  };
+
+  const motionTitle = reducedByOS
+    ? "Motion reduced by system setting"
+    : motionDisabled
+    ? "Enable animations"
+    : "Pause animations";
 
   return (
-    <header className="w-full bg-background/80 backdrop-blur-lg border-b border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 md:h-16 lg:h-20">
-          <Link href="/" data-testid="link-logo">
-            <div className="flex items-center gap-2 md:gap-3 cursor-pointer">
-              <img src="/logo.png" alt="KEF Logo" className="w-10 h-10 md:w-14 md:h-14 rounded-lg" />
-              <div className="flex flex-col gap-0">
-                <span className="font-bold text-base md:text-xl leading-tight bg-gradient-to-r from-red-600 via-yellow-400 to-cyan-500 bg-clip-text text-transparent">
-                  Kerala
-                </span>
-                <span className="font-bold text-base md:text-xl leading-tight bg-gradient-to-r from-cyan-500 via-red-500 to-yellow-500 bg-clip-text text-transparent">
-                  Economic Forum
-                </span>
-              </div>
-            </div>
+    <header
+      className={`sticky top-0 z-50 w-full bg-[var(--kef-paper)]/95 backdrop-blur-md border-b border-[var(--kef-line)] transition-shadow duration-200 ${
+        isScrolled ? "shadow-[0_5px_22px_rgba(19,20,22,0.08)] dark:shadow-[0_5px_22px_rgba(0,0,0,0.4)]" : ""
+      }`}
+    >
+      <div className="kef-wrap flex items-center justify-between gap-4 h-[72px] lg:h-[86px]">
+        {/* Official Brand Logo + Stacked Name */}
+        <Link
+          href="/"
+          data-testid="link-logo"
+          aria-label="Kerala Economic Forum home"
+          className="flex items-center gap-3 shrink-0 group"
+        >
+          <img
+            src="/logo.png"
+            alt="Kerala Economic Forum logo"
+            className="h-11 w-11 lg:h-12 lg:w-12 object-contain"
+          />
+          <span className="font-extrabold text-[15px] lg:text-[18px] leading-[0.95] tracking-[-0.05em] text-[var(--kef-ink)]">
+            Kerala
+            <br />
+            Economic
+            <br />
+            Forum
+          </span>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden lg:flex items-center gap-6 xl:gap-8 h-full"
+        >
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
+                className={`relative h-full inline-flex items-center gap-1 text-[14px] font-semibold whitespace-nowrap transition-colors ${
+                  active
+                    ? "text-[var(--kef-ink)]"
+                    : "text-[var(--kef-muted)] hover:text-[var(--kef-ink)]"
+                }`}
+              >
+                {item.label}
+                {item.hasChevron && (
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+                )}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-3 left-0 right-0 h-[3px] rounded-full bg-[var(--kef-red)]"
+                  />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleMotion}
+            aria-pressed={motionDisabled}
+            aria-label={motionTitle}
+            title={motionTitle}
+            disabled={reducedByOS}
+            data-testid="button-motion-toggle"
+            className={`w-10 h-10 rounded-lg border border-[var(--kef-line)] bg-[var(--kef-paper)] text-[var(--kef-ink)] inline-grid place-items-center text-sm font-bold transition-colors ${
+              motionDisabled
+                ? "border-[var(--kef-cyan-deep)] bg-[var(--kef-soft)]"
+                : "hover:border-[var(--kef-cyan-deep)]"
+            } ${reducedByOS ? "opacity-60 cursor-not-allowed" : ""}`}
+          >
+            {motionDisabled ? "▶" : "Ⅱ"}
+          </button>
+
+          <ThemeToggle />
+
+          <Link
+            href="/apply-for-membership"
+            className="hidden sm:inline-flex kef-btn kef-btn-dark text-sm px-5 min-h-[42px]"
+            data-testid="button-join-now"
+          >
+            Join KEF
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1">
-            {navItems.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <span
-                  className={`px-3 py-2 text-sm font-medium cursor-pointer transition-colors ${
-                    isActive(item.href) 
-                      ? "text-primary" 
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                  data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {item.label}
-                </span>
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link href="/membership" className="hidden sm:block">
-              <Button className="btn-angular bg-yellow-400 text-black hover:bg-yellow-300 font-semibold" data-testid="button-join-now">
-                <UserPlus className="w-4 h-4 mr-2" />
-                Join Now
-              </Button>
-            </Link>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="lg:hidden"
-              onClick={() => setIsOpen(!isOpen)}
-              data-testid="button-mobile-menu"
-            >
-              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsOpen((v) => !v)}
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
+            data-testid="button-mobile-menu"
+            className="lg:hidden w-10 h-10 rounded-lg border border-[var(--kef-line)] bg-[var(--kef-paper)] text-[var(--kef-ink)] inline-grid place-items-center"
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden border-t border-border bg-background"
+      {/* Responsive Mobile & Tablet Drawer */}
+      {isOpen && (
+        <div className="lg:hidden border-t border-[var(--kef-line)] bg-[var(--kef-paper)]">
+          <nav
+            aria-label="Mobile navigation"
+            className="kef-wrap py-4 flex flex-col gap-1"
           >
-            <nav className="max-w-7xl mx-auto px-4 py-4 space-y-1">
-              {navItems.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <span
-                    onClick={() => setIsOpen(false)}
-                    className={`block px-3 py-2 text-sm font-medium cursor-pointer transition-colors rounded-md ${
-                      isActive(item.href) 
-                        ? "text-primary bg-primary/5" 
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    }`}
-                    data-testid={`mobile-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {item.label}
-                  </span>
+            {navItems.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  data-testid={`mobile-nav-${item.label
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")}`}
+                  className={`relative py-3 px-2 text-base font-semibold rounded-md transition-colors ${
+                    active
+                      ? "text-[var(--kef-ink)] bg-[var(--kef-soft)]"
+                      : "text-[var(--kef-muted)] hover:text-[var(--kef-ink)]"
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="block mt-1 w-10 h-[3px] rounded-full bg-[var(--kef-red)]"
+                    />
+                  )}
                 </Link>
-              ))}
-              <div className="pt-2">
-                <Link href="/membership">
-                  <Button className="w-full btn-angular bg-yellow-400 text-black hover:bg-yellow-300 font-semibold" onClick={() => setIsOpen(false)} data-testid="mobile-button-join">
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Join Now
-                  </Button>
-                </Link>
-              </div>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              );
+            })}
+            <div className="pt-3 mt-2 border-t border-[var(--kef-line)]">
+              <Link
+                href="/apply-for-membership"
+                onClick={() => setIsOpen(false)}
+                className="kef-btn kef-btn-yellow w-full text-center"
+                data-testid="mobile-button-join"
+              >
+                Join KEF
+              </Link>
+            </div>
+          </nav>
+        </div>
+      )}
     </header>
   );
 }
